@@ -1,0 +1,30 @@
+name: Generate 3D Contrib
+
+on:
+  schedule:
+    - cron: "0 3 * * *"   # roda uma vez por dia
+  workflow_dispatch:       # permite rodar manualmente
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Generate 3D contribution SVGs
+        uses: yoshi389111/github-profile-3d-contrib@v0.9.3
+        env:
+          # PAT para incluir dados dos repositorios privados
+          GITHUB_TOKEN: ${{ secrets.PROFILE_3D_TOKEN }}
+          USERNAME: ${{ github.repository_owner }}
+
+      - name: Push to output branch
+        uses: crazy-max/ghaction-github-pages@v3
+        with:
+          target_branch: output
+          build_dir: profile-3d-contrib
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
